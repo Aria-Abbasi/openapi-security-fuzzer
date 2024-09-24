@@ -1,0 +1,65 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "openapi-security-fuzzer"
+version = "1.0.0"
+description = "Stateful OpenAPI security fuzzing harness with BOLA replay, injection probes, SQLite history and SARIF reporting."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Aria Abbasi", email = "89128045+Aria-Abbasi@users.noreply.github.com" }]
+keywords = ["openapi", "security", "fuzzing", "bola", "idor", "sarif", "fastapi"]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Security",
+]
+dependencies = [
+  "fastapi>=0.110,<1.0",
+  "uvicorn[standard]>=0.27,<1.0",
+  "httpx>=0.27,<1.0",
+  "pydantic>=2.6,<3.0",
+  "typer>=0.12,<1.0",
+  "rich>=13.7,<16",
+  "PyYAML>=6.0,<7",
+  "jinja2>=3.1,<4",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8,<10",
+  "pytest-asyncio>=0.23,<2",
+  "ruff>=0.5,<1",
+  "hypothesis>=6,<7",
+]
+
+[project.scripts]
+osf = "openapi_security_fuzzer.cli:app"
+openapi-security-fuzzer = "openapi_security_fuzzer.cli:app"
+
+[tool.setuptools.packages.find]
+include = ["openapi_security_fuzzer*"]
+
+[tool.setuptools.package-data]
+"openapi_security_fuzzer.sample_target" = ["openapi.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "-ra --strict-config --strict-markers"
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+exclude = [".venv", "web", "node_modules", "build", "dist"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["B008"]

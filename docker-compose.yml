@@ -1,0 +1,67 @@
+name: openapi-security-fuzzer
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: ["uvicorn", "openapi_security_fuzzer.server.app:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      OSF_DB_PATH: /data/osf.db
+      OSF_LOG_LEVEL: ${OSF_LOG_LEVEL:-info}
+      OSF_CORS_ORIGINS: http://127.0.0.1:5173,http://localhost:5173
+      OSF_SAMPLE_TARGET_URL: http://sample-target:8081
+      OSF_SAMPLE_SECRET: ${OSF_SAMPLE_SECRET:-local-demo-secret-change-me}
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - osf-data:/data
+    depends_on:
+      sample-target:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  sample-target:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: ["uvicorn", "openapi_security_fuzzer.sample_target.app:app", "--host", "0.0.0.0", "--port", "8081"]
+    environment:
+      OSF_SAMPLE_DB: /data/target.db
+      OSF_SAMPLE_SECRET: ${OSF_SAMPLE_SECRET:-local-demo-secret-change-me}
+      OSF_LOG_LEVEL: ${OSF_LOG_LEVEL:-info}
+    volumes:
+      - target-data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8081/healthz', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+      args:
+        VITE_API_BASE: /api
+    ports:
+      - "127.0.0.1:5173:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/ || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
+volumes:
+  osf-data:
+  target-data:

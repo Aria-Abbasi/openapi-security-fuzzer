@@ -1,0 +1,12 @@
+{
+  "name": "openapi-security-fuzzer-workspace",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Workspace scripts for the OpenAPI security fuzzer dashboard.",
+  "scripts": {
+    "dev": "npm --prefix web run dev",
+    "build": "npm --prefix web run build",
+    "typecheck": "npm --prefix web run typecheck",
+    "test": "npm --prefix web run test -- --run"
+  }
+}
